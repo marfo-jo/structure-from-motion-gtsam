@@ -1,0 +1,7 @@
+# Tested with Python 3.11
+numpy>=1.26
+opencv-python>=4.8
+matplotlib>=3.8
+Pillow>=10.0
+gtsam>=4.2
+jupyter

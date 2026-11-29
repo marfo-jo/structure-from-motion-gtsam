@@ -1,0 +1,25 @@
+# Python / Jupyter
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+.env
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Datasets are not stored in this repo (see data/README.md)
+data/*
+!data/README.md
+
+# Tanit navigation file and database from the course data
+tanit/
+*.db
+*.db-shm
+*.db-wal
+*.zip
+*.tgz
