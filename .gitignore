@@ -23,3 +23,6 @@ tanit/
 *.db-wal
 *.zip
 *.tgz
+
+# Intermediate output of sfm_learned.py (render_cloud.py rebuilds the figure from it)
+results/*.npz

@@ -47,6 +47,28 @@ My RANSAC kept as many or more inliers than OpenCV's on every neighbouring pair 
 
 The `.ply` point clouds before and after bundle adjustment are in [`results/`](results/). You can open them in MeshLab or CloudCompare.
 
+## Follow-up: learned features on Tanit
+
+The SIFT cloud above is too sparse to show the amphorae, so I reran Tanit with learned features in [`sfm_learned.py`](sfm_learned.py):
+
+- **DISK** keypoints (up to 8192 per image) matched with **LightGlue**, both through kornia. The 600×399 images are upsampled 2× before detection.
+- Each image is matched against its **next five** images, not only the next one. Matches pass an epipolar check (OpenCV MAGSAC) and are joined into tracks that span several views.
+- The incremental part follows the notebook: seed from a two-view pose, register each new image with PnP, triangulate each track from all of its registered views, and filter by reprojection error and ray angle.
+- The same GTSAM bundle adjustment as the notebook. Points that still reproject worse than 2 px are then dropped, and a second pass follows.
+
+The hand-written 8-point/RANSAC code is not used here. This script is about density, not about re-deriving the geometry.
+
+| Tanit, leg 2 | Cameras | 3D points | Observations (views per point) | Mean / median reprojection error after BA |
+|---|---|---|---|---|
+| SIFT (notebook) | 19 | 4,758 | 14,291 (3.0) | 0.252 / 0.159 px |
+| DISK + LightGlue | 19 | 25,229 | 116,203 (4.6) | 0.519 / 0.458 px at 2× size (about 0.26 / 0.23 px at the original size) |
+
+![Tanit point cloud from DISK + LightGlue, with camera frustums](images/tanit_learned_cloud.png)
+
+Every dot is a triangulated point, shaded by its brightness in the photos, with no texture or meshing. The amphorae show up as 3D shapes. The orange frustums are the 19 recovered camera poses along the survey line. The cloud is in [`results/cloud_learned_tanit.ply`](results/cloud_learned_tanit.ply).
+
+The same script on Buddha only reached about 6,900 points, and in the later images only 20 to 40% of the PnP matches agreed, so SIFT plus the notebook pipeline remains the better Buddha result.
+
 **Limitations:** the focal length is an estimate, not a calibration. The scale of the reconstruction is arbitrary, because the first baseline is set to 1. Scale drift can build up along the chain before bundle adjustment corrects it.
 
 ## How to run
@@ -64,6 +86,13 @@ The `.ply` point clouds before and after bundle adjustment are in [`results/`](r
 3. Run `sfm_buddha.ipynb` or `sfm_tanit.ipynb`. In the Tanit notebook, `LEG` selects which survey leg to reconstruct.
 
 Both notebooks were saved with their outputs, so you can read the results on GitHub without running them.
+
+4. For the learned-feature follow-up, also install `torch` and `kornia` (see `requirements.txt`), then run:
+   ```bash
+   python sfm_learned.py --dataset tanit   # writes results/cloud_learned_tanit.ply
+   python render_cloud.py --dataset tanit  # writes images/tanit_learned_cloud.png
+   ```
+   Use `--root` if the data folder is somewhere else. The first run downloads the DISK and LightGlue weights. A GPU helps; the Tanit run took about 40 s on mine.
 
 ## Data
 

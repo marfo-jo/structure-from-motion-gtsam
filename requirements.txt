@@ -5,3 +5,7 @@ matplotlib>=3.8
 Pillow>=10.0
 gtsam>=4.2
 jupyter
+
+# Only for sfm_learned.py (DISK + LightGlue)
+torch>=2.1
+kornia>=0.7
